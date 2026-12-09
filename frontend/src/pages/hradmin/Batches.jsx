@@ -1,269 +1,355 @@
-import React from 'react'
-import { useState } from 'react';
-import {X} from "lucide-react";
-const batches=[
-    {
-        id:1,
-        title:"Batch 2025-Q1",
-        startDate:"01 Jan 2026",
-        endDate:"31 Mar 2026",
-        mentor:"Dr. Arun Patel",
-        status:"Active",
-        enrolled:45,
-        capacity:50
-    },
-    {
-        id:2,
-        title:"Batch 2025-Q2",
-        startDate:"01 Jan 2026",
-        endDate:"31 Mar 2026",
-        mentor:"Dr. Arun Patel",
-        status:"Active",
-        enrolled:45,
-        capacity:70
-    },
-    {
-        id:3,
-        title:"Batch 2025-Q3",
-        startDate:"01 Jan 2026",
-        endDate:"31 Mar 2026",
-        mentor:"Dr. Arun Patel",
-        status:"Active",
-        enrolled:20,
-        capacity:50
-    },
-    {
-        id:4,
-        title:"Batch 2025-Q4",
-        startDate:"01 Jan 2026",
-        endDate:"31 Mar 2026",
-        mentor:"Dr. Arun Patel",
-        status:"Completed",
-        enrolled:10,
-        capacity:50
-    }
-]
+import React, { useEffect, useState } from "react";
+import { Trash2, AlertTriangle, X } from "lucide-react";
+import CreateBatchForm from "../../components/forms/hradmin/CreateBatchForm.jsx";
+import BatchModal from "../../components/forms/hradmin/BatchModal.jsx";
+import { hrService } from "../../services/hr.service.js";
 
+const formatDate = (date) => {
+  if (!date) return "—";
 
-const statusStyles = {
-  Active: "bg-emerald-50 text-emerald-600",
-  Completed: "bg-slate-100 text-slate-600",
-  Upcoming: "bg-amber-50 text-amber-600",
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 };
 
- function BatchCard({title ,startDate ,endDate ,mentor, status,enrolled,capacity,})
-  {
-  const percent = Math.min(100, Math.round((enrolled / capacity) * 100));
- 
+function Batches() {
+  const [batches, setBatches] = useState([]);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [selectedBatch, setSelectedBatch] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  const loadBatches = async () => {
+    try {
+      setError("");
+      const response = await hrService.getAllBatches();
+      setBatches(response.data || []);
+    } catch (err) {
+      console.error("Failed to load batches:", err);
+      setError("Failed to load batches. Please check the server connection.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadBatches();
+  }, []);
+
+  // View Batch
+  const handleViewBatch = async (batch) => {
+    try {
+      setError("");
+      setViewLoading(true);
+
+      const response = await hrService.getBatchById(batch.id);
+      const detailedBatch = response.data?.data || response.data || response;
+
+      setSelectedBatch(detailedBatch);
+    } catch (err) {
+      console.error("Failed to load batch details:", err);
+      setError(
+        err.response?.data?.message || "Failed to load batch details."
+      );
+    } finally {
+      setViewLoading(false);
+    }
+  };
+
+  // Create Batch
+  const handleCreate = async (form) => {
+    try {
+      setError("");
+
+      await hrService.createBatch({
+        name: form.title.trim(),
+        designation: form.title.trim(),
+        startDate: form.startDate,
+        endDate: form.endDate || null,
+        mentorId: form.mentorId || null,
+        capacity: Number(form.capacity),
+      });
+
+      await loadBatches();
+      setIsCreateOpen(false);
+    } catch (err) {
+      console.error("Failed to create batch:", err);
+      setError(
+        err.response?.data?.message ||
+          "Batch creation failed. Please check the required fields."
+      );
+    }
+  };
+
+  // Permanently Delete Batch
+  const handleDeleteBatch = async () => {
+    if (!deleteTarget?.id) return;
+
+    try {
+      setDeleting(true);
+      setError("");
+
+      await hrService.deleteBatch(deleteTarget.id);
+
+      // Remove deleted batch from the current list
+      setBatches((prev) =>
+        prev.filter((batch) => batch.id !== deleteTarget.id)
+      );
+
+      // Close View modal if the same batch is open
+      if (selectedBatch?.id === deleteTarget.id) {
+        setSelectedBatch(null);
+      }
+
+      setDeleteTarget(null);
+
+      // Refresh batch list from backend
+      await loadBatches();
+    } catch (err) {
+      console.error("Failed to delete batch:", err);
+
+      setError(
+        err.response?.data?.message ||
+          "Failed to delete batch. Please try again."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
-    <div className="w-full  mx-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 p-5 sm:p-6">
+    <div className="min-h-screen p-4 sm:p-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-base sm:text-lg font-semibold text-slate-900 truncate">
-            {title}
-          </h3>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400 truncate">
-            {startDate} &rarr; {endDate} &middot; Mentor: {mentor}
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">
+            Internship Batches
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Manage batch cycles, capacity, and mentor assignments
           </p>
         </div>
- 
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-            statusStyles[status] ?? statusStyles.Active
-          }`}
+
+        <button
+          type="button"
+          onClick={() => setIsCreateOpen(true)}
+          className="rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
         >
-          {status}
-        </span>
+          + Create Batch
+        </button>
       </div>
- 
-      {/* Progress */}
-      <div className="mt-5 sm:mt-6">
-        <div className="flex items-center justify-between text-xs sm:text-sm">
-          <span className="text-slate-400">Enrolled</span>
-          <span className="font-mono font-medium text-slate-900">
-            {enrolled} / {capacity}
-          </span>
-        </div>
-        <div className="mt-2 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-blue-600 transition-all duration-500"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
 
-const initialState = {
-  title:"",
-  startDate: "",
-  endDate: "",
-  mentor: "",
-  status: "",
-  enrolled: "",
-  capacity: "",
-};
-const FieldLabel = ({ children }) => (
-  <label className="block text-[11px] sm:text-xs font-medium tracking-wide text-slate-400 uppercase mb-2">
-    {children}
-  </label>
-);
- 
-const inputClasses =
-  "w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition";
+      {/* Error Message */}
+      {error && (
+        <p className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-600">
+          {error}
+        </p>
+      )}
 
-function CreateBatchForm({ onSubmit, onCancle}) {
-  const [form, setForm] = useState(initialState);
-  
-  const handleChange = (field) => (e) =>
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
- 
-  const handleClear = () => setForm(initialState);
- 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit?.(form);
-  };
- 
-  return (
-    
-    <div className="w-full mt-4 mx-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 p-5 sm:p-8">
-    <div>
-      <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-          <div>
-            <FieldLabel>Title</FieldLabel>
-            <input
-              type="text"
-              placeholder="Summer Intership"
-              value={form.title}
-              onChange={handleChange("title")}
-              className={inputClasses}
-            />
-          </div>
- 
-          <div>
-            <FieldLabel>Start Date</FieldLabel>
-            <input
-              type="date"
-              placeholder="DD/MM/YYYY"
-              value={form.startDate}
-              onChange={handleChange("startDate")}
-              className={inputClasses}
-            />
-          </div>
- 
-          <div>
-            <FieldLabel>End Date</FieldLabel>
-            <input
-              type="date"
-              placeholder="DD/MM/YYYY"
-              value={form.endDate}
-              onChange={handleChange("endDate")}
-              className={inputClasses}
-            />
-          </div>
+      {/* Batch Table */}
+      <div className="mt-6 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[850px] text-left">
+            <thead className="border-b border-slate-100">
+              <tr className="text-xs font-medium uppercase text-slate-400">
+                <th className="px-5 py-4">Batch ID</th>
+                <th className="px-5 py-4">Internship Designation</th>
+                <th className="px-5 py-4">Start Date</th>
+                <th className="px-5 py-4">End Date</th>
+                <th className="px-5 py-4">Mentor</th>
+                <th className="px-5 py-4 text-center">Action</th>
+              </tr>
+            </thead>
 
-          <div>
-            <FieldLabel>Mentor</FieldLabel>
-            <input
-              type="text"
-              placeholder="Mentor Name"
-              value={form.mentor}
-              onChange={handleChange("mentor")}
-              className={inputClasses}
-            />
-          </div>
- 
-          <div>
-            <FieldLabel>Capacity</FieldLabel>
-            <input
-              type="number"
-              placeholder="Enter No of interns"
-              value={form.enrolled}
-              onChange={handleChange("enrolled")}
-              className={inputClasses}
-            />
-          </div>
-        </div>
- 
-        <div className="mt-7 flex flex-col sm:flex-row gap-3">
-          <button
-            type="submit"
-            className="w-full sm:w-auto rounded-lg bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-500/90 active:bg-blue-600 transition"
-          >
-            Create Batch
-          </button>
-          <button
-            type="button"
-            onClick={handleClear}
-            className="w-full sm:w-auto rounded-lg bg-slate-100 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-200 transition"
-          >
-            Clear Form
-          </button>
-        </div>
-      </form>
-      </div>
-    </div>
-  );
-}
-function Batches() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [batcheInfo, setBatcheInfo] = useState([]);
-   
-    const closeModal = () => setIsOpen(false);
-   
-    const handleRegister = (formData) => {
-      setBatcheInfo((prev) => [...prev, formData]);
-      closeModal();
-      console.log(formData)
-    }
-  return (
-    <div className="sm:p-6 min-h-screen">
-         <div className='flex flex-col sm:flex-row gap-4 justify-between items-center'>
-            <div>
-                <h1 className='text-xl font-medium'>Internship Batches</h1>
-                <p className='text-slate-400'>Manage batch cycles, capacity, and mentor assignmentsManage batch cycles, capacity, and mentor assignments</p>
-            </div>    
-                <button className='w-full sm:w-auto bg-blue-500 text-white px-4 py-2 rounded-md text-sm  hover:bg-blue-600 transition-colors' onClick={()=>setIsOpen(true)}> + Create Batch</button>
-            </div>
-            <div className="mt-6 grid grid-cols-1 gap-6 ">
-                {batches.map((batch) => (
-                    <BatchCard
-                        key={batch.id}
-                        title={batch.title}
-                        startDate={batch.startDate}
-                        endDate={batch.endDate}
-                        mentor={batch.mentor}
-                        status={batch.status}
-                        enrolled={batch.enrolled}
-                        capacity={batch.capacity}
-                    />
-                ))}
-            </div>
-               {isOpen && (
-                    <div
-                      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-                      onClick={closeModal}
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-5 py-10 text-center text-slate-400"
+                  >
+                    Loading batches...
+                  </td>
+                </tr>
+              ) : (
+                <>
+                  {batches.map((batch) => (
+                    <tr
+                      key={batch.id}
+                      className="text-sm text-slate-600 transition hover:bg-slate-50"
                     >
-                      <div
-                        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-4 shadow-lg relative"
-                        onClick={(e) => e.stopPropagation()}
+                      <td className="whitespace-nowrap px-5 py-4 font-mono text-slate-500">
+                        BATCH-{String(batch.id).slice(0, 8).toUpperCase()}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-900">
+                        {batch.designation || batch.name}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4">
+                        {formatDate(batch.startDate)}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4">
+                        {formatDate(batch.endDate)}
+                      </td>
+
+                      <td className="whitespace-nowrap px-5 py-4">
+                        {batch.mentor?.firstName
+                          ? `${batch.mentor.firstName} ${batch.mentor.lastName || ""}`.trim()
+                          : "Not assigned"}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-5 py-4">
+                        <div className="flex items-center justify-center gap-3">
+                          <button
+                            type="button"
+                            disabled={viewLoading || deleting}
+                            onClick={() => handleViewBatch(batch)}
+                            className="rounded-md px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
+                          >
+                            {viewLoading ? "Loading..." : "View"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={deleting}
+                            onClick={() => setDeleteTarget(batch)}
+                            className="flex items-center gap-1.5 rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Trash2 size={15} />
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {batches.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="px-5 py-10 text-center text-slate-400"
                       >
-                        <button
-                          onClick={closeModal}
-                          className="absolute right-6 top-2 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 z-10"
-                        >
-                          <X size={14} />
-                        </button>
-                        <CreateBatchForm onSubmit={handleRegister} onCancel={closeModal} />
-                      </div>
-                    </div>
+                        No batches available.
+                      </td>
+                    </tr>
                   )}
+                </>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Create Batch Modal */}
+      {isCreateOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setIsCreateOpen(false)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CreateBatchForm
+              onSubmit={handleCreate}
+              onCancel={() => setIsCreateOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* View Batch Modal */}
+      {selectedBatch && (
+        <BatchModal
+          batch={selectedBatch}
+          onClose={() => setSelectedBatch(null)}
+        />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => {
+            if (!deleting) setDeleteTarget(null);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500">
+                <AlertTriangle size={24} />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <h2 className="text-lg font-semibold text-slate-900">
+              Delete Internship Batch?
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+              Are you sure you want to permanently delete this batch? This
+              action cannot be undone.
+            </p>
+
+            <div className="mt-4 rounded-lg bg-slate-50 p-3">
+              <p className="text-xs text-slate-400">Batch ID</p>
+              <p className="mt-1 font-mono text-sm font-semibold text-slate-700">
+                BATCH-
+                {String(deleteTarget.id).slice(0, 8).toUpperCase()}
+              </p>
+
+              <p className="mt-3 text-xs text-slate-400">
+                Internship Designation
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-700">
+                {deleteTarget.designation || deleteTarget.name}
+              </p>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDeleteBatch}
+                disabled={deleting}
+                className="flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 size={15} />
+                {deleting ? "Deleting..." : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-  )
+  );
 }
 
-export default Batches
+export default Batches;

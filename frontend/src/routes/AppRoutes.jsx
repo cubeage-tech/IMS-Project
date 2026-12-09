@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import { ROUTES } from "./routeConstants";
+import ProtectedRoute from "./ProtectedRoute";
 
 import Home from "../pages/home/Home";
 
@@ -26,7 +27,7 @@ import SystemSettings from "../pages/superadmin/systemsettings";
 import HRAdminDashboard from "../pages/hradmin/Dashboard";
 import CollegeDashboard from "../pages/college/Dashboard";
 import NominatedStudents from "../pages/college/NominatedStudents";
-import ProgressTracking from "../pages/college/ProgressTracking";
+//import ProgressTracking from "../pages/college/ProgressTracking";
 import CollegeReports from "../pages/college/Reports";
 import StudentDashboard from "../pages/student/Dashboard";
 import Profile from "../pages/student/Profile";
@@ -41,6 +42,7 @@ import FeedbackForm from "../pages/student/FeedbackForm";
 import StudentProjects from "../pages/student/Projects";
 
 import MentorDashboard from "../pages/mentor/Dashboard";
+import QRAttendance from "../pages/mentor/QRAttendance";
 import MyStudents from "../pages/mentor/MyStudents";
 import MentorProjects from "../pages/mentor/Projects";
 import AssignTask from "../pages/mentor/AssignTask";
@@ -58,6 +60,7 @@ import Mentors from "../pages/hradmin/Mentors";
 import Batches from "../pages/hradmin/Batches";
 import Students from "../pages/hradmin/Students";
 import Projects from "../pages/hradmin/Projects";
+import StudentList from "../pages/hradmin/StudentList";
 import DocumentVerification from "../pages/hradmin/DocumentVerification";
 import AttendanceOverview from "../pages/hradmin/AttendanceOverview";
 import HRCertificates from "../pages/hradmin/Certificates";
@@ -149,6 +152,11 @@ const AppRoutes = () => {
           path={ROUTES.HR_ADMIN.STUDENTS}
           element={<Students />}
         />
+          
+           <Route
+          path="/hradmin/student-list"
+          element={<StudentList />}
+        />
 
         <Route
           path="/hradmin/projects"
@@ -198,11 +206,12 @@ const AppRoutes = () => {
           element={<Attendance />}
         />
 
-        {/* Student Progress */}
+        {/*
         <Route
           path={ROUTES.COLLEGE.PROGRESS}
           element={<ProgressTracking />}
         />
+        */}
 
         {/* Reports */}
         <Route
@@ -225,6 +234,7 @@ const AppRoutes = () => {
       </Route>
 
       {/* ================= STUDENT / INTERN ================= */}
+      <Route element={<ProtectedRoute allowedRole="STUDENT" loginPath="/login/student-intern" fallbackPath="/student/dashboard" /> }>
       <Route element={<StudentLayout />}>
 
         <Route
@@ -283,13 +293,20 @@ const AppRoutes = () => {
         />
 
       </Route>
+      </Route>
 
       {/* ================= MENTOR ================= */}
+      <Route element={<ProtectedRoute allowedRole="MENTOR" loginPath="/login/mentor" fallbackPath="/mentor/dashboard" /> }>
       <Route element={<MentorLayout />}>
 
         <Route
           path={ROUTES.MENTOR.DASHBOARD}
           element={<MentorDashboard />}
+        />
+
+        <Route
+          path={ROUTES.MENTOR.ATTENDANCE}
+          element={<QRAttendance />}
         />
 
         <Route
@@ -328,9 +345,12 @@ const AppRoutes = () => {
         />
 
       </Route>
+      </Route>
 
     </Routes>
   );
 };
 
 export default AppRoutes;
+
+

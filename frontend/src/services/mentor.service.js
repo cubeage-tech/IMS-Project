@@ -1,3 +1,4 @@
+
 import axiosInstance from "./axiosInstance";
 import { API_ENDPOINTS } from "../utils/constants";
 
@@ -34,6 +35,20 @@ export const mentorService = {
     return response.data;
   },
 
+  // Daily Reports
+  getDailyReports: async () => {
+    const response = await axiosInstance.get(API_ENDPOINTS.MENTOR.DAILY_REPORTS);
+    return response.data;
+  },
+
+  reviewDailyReport: async (id, data) => {
+    const response = await axiosInstance.put(
+      API_ENDPOINTS.MENTOR.DAILY_REPORT_REVIEW(id),
+      data
+    );
+    return response.data;
+  },
+
   // Leaves
   getLeavesOfMyStudents: async () => {
     const response = await axiosInstance.get(API_ENDPOINTS.MENTOR.LEAVES);
@@ -66,6 +81,15 @@ export const mentorService = {
     return response.data;
   },
 
+  submitEvaluationFeedback: async (id, data) => {
+    const response = await axiosInstance.put(
+      API_ENDPOINTS.MENTOR.EVALUATION_FEEDBACK(id),
+      data
+    );
+
+    return response.data;
+  },
+
   // Certificates
   issueCertificate: async (data) => {
     const response = await axiosInstance.post(API_ENDPOINTS.MENTOR.CERTIFICATES, data);
@@ -76,8 +100,10 @@ export const mentorService = {
     const response = await axiosInstance.get(API_ENDPOINTS.MENTOR.CERTIFICATES);
     return response.data;
   },
+
+  // Projects
   getMyProjects: async () => {
-  const response = await axiosInstance.get(API_ENDPOINTS.MENTOR.PROJECTS); // STUDENT.PROJECTS in the student service
-  return response.data;
-},
+    const response = await axiosInstance.get(API_ENDPOINTS.MENTOR.PROJECTS);
+    return response.data;
+  },
 };

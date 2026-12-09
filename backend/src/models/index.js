@@ -1,52 +1,31 @@
-// import User from "./User.js";
-// import Role from "./Role.js";
-// import College from "./College.js";
-// import Student from "./student/Student.js";
-
-// // User → Role
-// Role.hasMany(User, {
-//   foreignKey: "roleId",
-//   as: "users",
-// });
-
-// User.belongsTo(Role, {
-//   foreignKey: "roleId",
-//   as: "role",
-// });
-
-// // College → Students
-// College.hasMany(Student, {
-//   foreignKey: "collegeId",
-//   as: "students",
-// });
-
-// Student.belongsTo(College, {
-//   foreignKey: "collegeId",
-//   as: "college",
-// });
-
-// export {
-//   User,
-//   Role,
-//   College,
-//   Student,
-// };/
-
-
-
-//from mentor model
+﻿
 import User from "./User.js";
 import Role from "./Role.js";
 import College from "./College.js";
 import Student from "./student/Student.js";
+import Batch from "./Batch.js";
+import BatchStudent from "./BatchStudent.js";
 import Mentor from "./mentor/mentor.js";
 import MentorStudent from "./mentor/MentorStudent.js";
 import CollegeCoordinator from "./coordinator/CollegeCoordinator.js";
-import Project from "../models/project/Project.js";
-import ProjectStudent from "../models/project/ProjectStudent.js";
-import ProjectMentor from "../models/project/ProjectMentor.js"
+import Project from "./project/Project.js";
+import ProjectStudent from "./project/ProjectStudent.js";
+import ProjectMentor from "./project/ProjectMentor.js";
 import Document from "./Document.js";
+import DailyReport from "./DailyReport.js";
+import Certificate from "./Certificate.js";
+import Leave from "./Leave.js";
+import Holiday from "./Holiday.js";
+import PerformanceEvaluation from "./PerformanceEvaluation.js";
+import StudentFeedback from "./StudentFeedback.js";
 
+// QR Attendance Models
+import Attendance from "./Attendance.js";
+import QRSession from "./QRSession.js";
+import AttendanceSyncOutbox from "./AttendanceSyncOutbox.js";
+import AuditLog from "./AuditLog.js";
+
+// College â†’ Coordinators
 College.hasMany(CollegeCoordinator, {
   foreignKey: "collegeId",
   as: "coordinators",
@@ -57,7 +36,38 @@ CollegeCoordinator.belongsTo(College, {
   as: "college",
 });
 
-// User → Role
+// User â†’ AuditLog
+User.hasMany(Holiday, {
+  foreignKey: "createdBy",
+  as: "createdHolidays",
+});
+
+Holiday.belongsTo(User, {
+  foreignKey: "createdBy",
+  as: "creator",
+});
+
+Holiday.belongsTo(Batch, {
+  foreignKey: "batchId",
+  as: "batch",
+});
+
+Batch.hasMany(Holiday, {
+  foreignKey: "batchId",
+  as: "holidays",
+});
+
+User.hasMany(AuditLog, {
+  foreignKey: "userId",
+  as: "activities",
+});
+
+AuditLog.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+// User â†’ Role
 Role.hasMany(User, {
   foreignKey: "roleId",
   as: "users",
@@ -68,7 +78,18 @@ User.belongsTo(Role, {
   as: "role",
 });
 
-// College → Students
+// User â†’ Student
+User.hasOne(Student, {
+  foreignKey: "userId",
+  as: "studentProfile",
+});
+
+Student.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
+// College â†’ Students
 College.hasMany(Student, {
   foreignKey: "collegeId",
   as: "students",
@@ -79,7 +100,39 @@ Student.belongsTo(College, {
   as: "college",
 });
 
-// Student → Documents
+// Batch â†’ Mentor
+Batch.belongsTo(Mentor, {
+  foreignKey: "mentorId",
+  as: "mentor",
+});
+
+Mentor.hasMany(Batch, {
+  foreignKey: "mentorId",
+  as: "batches",
+});
+
+// Batch â†’ BatchStudent
+Batch.hasMany(BatchStudent, {
+  foreignKey: "batchId",
+  as: "batchStudents",
+});
+
+BatchStudent.belongsTo(Batch, {
+  foreignKey: "batchId",
+  as: "batch",
+});
+
+BatchStudent.belongsTo(Student, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+Student.hasMany(BatchStudent, {
+  foreignKey: "studentId",
+  as: "batchAssignments",
+});
+
+// Student â†’ Documents
 Student.hasMany(Document, {
   foreignKey: "studentId",
   as: "documents",
@@ -90,7 +143,7 @@ Document.belongsTo(Student, {
   as: "student",
 });
 
-// HR user who reviewed the document
+// Document â†’ Reviewer
 Document.belongsTo(User, {
   foreignKey: "reviewedBy",
   as: "reviewer",
@@ -101,7 +154,7 @@ User.hasMany(Document, {
   as: "reviewedDocuments",
 });
 
-// Mentor ↔ Student (through MentorStudent)
+// Mentor â†” Student
 Mentor.belongsToMany(Student, {
   through: MentorStudent,
   foreignKey: "mentorId",
@@ -116,7 +169,7 @@ Student.belongsToMany(Mentor, {
   as: "mentors",
 });
 
-// Direct associations for MentorStudent join queries
+// MentorStudent direct associations
 MentorStudent.belongsTo(Student, {
   foreignKey: "studentId",
   as: "student",
@@ -127,7 +180,7 @@ MentorStudent.belongsTo(Mentor, {
   as: "mentor",
 });
 
-// Project ↔ Student (through ProjectStudent)
+// Project â†” Student
 Project.belongsToMany(Student, {
   through: ProjectStudent,
   foreignKey: "projectId",
@@ -142,7 +195,7 @@ Student.belongsToMany(Project, {
   as: "projects",
 });
 
-// Project ↔ Mentor (through ProjectMentor)
+// Project â†” Mentor
 Project.belongsToMany(Mentor, {
   through: ProjectMentor,
   foreignKey: "projectId",
@@ -156,6 +209,73 @@ Mentor.belongsToMany(Project, {
   otherKey: "projectId",
   as: "projects",
 });
+
+// QRSession â†’ Mentor
+QRSession.belongsTo(Mentor, {
+  foreignKey: "mentorId",
+  as: "mentor",
+});
+
+Mentor.hasMany(QRSession, {
+  foreignKey: "mentorId",
+  as: "qrSessions",
+});
+
+// QRSession â†’ Batch
+QRSession.belongsTo(Batch, {
+  foreignKey: "batchId",
+  as: "batch",
+});
+
+Batch.hasMany(QRSession, {
+  foreignKey: "batchId",
+  as: "qrSessions",
+});
+
+// QRSession â†’ Attendance
+QRSession.hasMany(Attendance, {
+  foreignKey: "qrSessionId",
+  as: "attendanceRecords",
+});
+
+Attendance.belongsTo(QRSession, {
+  foreignKey: "qrSessionId",
+  as: "qrSession",
+});
+
+// Attendance â†’ Student
+Attendance.belongsTo(Student, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+Student.hasMany(Attendance, {
+  foreignKey: "studentId",
+  as: "attendanceRecords",
+});
+
+// Student → Feedback
+Student.hasMany(StudentFeedback, {
+  foreignKey: "studentId",
+  as: "feedbacks",
+});
+
+StudentFeedback.belongsTo(Student, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+// Batch → Student Feedback
+Batch.hasMany(StudentFeedback, {
+  foreignKey: "batchId",
+  as: "feedbacks",
+});
+
+StudentFeedback.belongsTo(Batch, {
+  foreignKey: "batchId",
+  as: "batch",
+});
+
 export {
   User,
   Role,
@@ -168,4 +288,17 @@ export {
   ProjectStudent,
   ProjectMentor,
   Document,
+  Batch,
+  BatchStudent,
+  DailyReport,
+  Certificate,
+  Leave,
+  Holiday,
+  PerformanceEvaluation,
+  StudentFeedback,
+  Attendance,
+  QRSession,
+  AttendanceSyncOutbox,
+  AuditLog,
 };
+

@@ -1,4 +1,4 @@
-﻿import { sequelize } from "../config/database.js";
+import { sequelize } from "../config/database.js";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

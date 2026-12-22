@@ -4,7 +4,7 @@ import { Op } from "sequelize";
 import Student from "../../models/student/Student.js";
 import Batch from "../../models/Batch.js";
 import BatchStudent from "../../models/BatchStudent.js";
-import Mentor from "../../models/mentor/mentor.js";
+import Mentor from "../../models/mentor/Mentor.js";
 import StudentFeedback from "../../models/StudentFeedback.js";
 
 const feedbackService = {

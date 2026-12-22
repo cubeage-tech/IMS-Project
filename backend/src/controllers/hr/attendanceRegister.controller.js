@@ -1,4 +1,4 @@
-﻿import attendanceRegisterService from "../../services/hr/attendanceRegister.service.js";
+import attendanceRegisterService from "../../services/hr/attendanceRegister.service.js";
 
 export const getMonthlyAttendanceRegister = async (req, res, next) => {
   try {

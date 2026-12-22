@@ -1,4 +1,4 @@
-﻿
+
 import studentService from "../../services/student.service.js";
 import { sendStudentCredentials } from "../../services/email.service.js";
 import { AuditLog } from "../../models/index.js";

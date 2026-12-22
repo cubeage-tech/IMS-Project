@@ -1,4 +1,4 @@
-﻿import multer from "multer";
+import multer from "multer";
 import cloudinary from "../config/cloudinary.js";
 import { Readable } from "node:stream";
 import { fileTypeFromBuffer } from "file-type";

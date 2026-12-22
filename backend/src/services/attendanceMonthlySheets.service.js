@@ -1,4 +1,4 @@
-﻿import { google } from "googleapis";
+import { google } from "googleapis";
 import attendanceRegisterService from "./hr/attendanceRegister.service.js";
 import Batch from "../models/Batch.js";
 
@@ -147,7 +147,7 @@ export const refreshMonthlyAttendanceSheet = async ({
 
     const attendancePercent = markedCount
       ? `${((presentCount / markedCount) * 100).toFixed(1)}%`
-      : "—";
+      : "�";
 
     row.push(attendancePercent);
     return row;

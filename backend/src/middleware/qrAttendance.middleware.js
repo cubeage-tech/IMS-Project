@@ -1,4 +1,4 @@
-﻿import { validateStudentSession } from "../services/qr.service.js";
+import { validateStudentSession } from "../services/qr.service.js";
 
 export const validateQrBeforePhotoUpload = async (req, res, next) => {
   try {

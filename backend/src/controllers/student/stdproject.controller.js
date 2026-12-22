@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import Mentor from "../../models/mentor/mentor.js";
+import Mentor from "../../models/mentor/Mentor.js";
 import Student from "../../models/student/Student.js";
 
 export const getMyProjects = async (req, res) => {

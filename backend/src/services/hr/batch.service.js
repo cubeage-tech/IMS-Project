@@ -4,7 +4,7 @@ import { sequelize } from "../../config/database.js";
 
 import Batch from "../../models/Batch.js";
 import BatchStudent from "../../models/BatchStudent.js";
-import Mentor from "../../models/mentor/mentor.js";
+import Mentor from "../../models/mentor/Mentor.js";
 import MentorStudent from "../../models/mentor/MentorStudent.js";
 import Student from "../../models/student/Student.js";
 

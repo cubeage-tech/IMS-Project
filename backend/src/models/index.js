@@ -1,4 +1,4 @@
-﻿
+
 import User from "./User.js";
 import Role from "./Role.js";
 import College from "./College.js";
@@ -26,7 +26,7 @@ import QRSession from "./QRSession.js";
 import AttendanceSyncOutbox from "./AttendanceSyncOutbox.js";
 import AuditLog from "./AuditLog.js";
 
-// College â†’ Coordinators
+// College → Coordinators
 College.hasMany(CollegeCoordinator, {
   foreignKey: "collegeId",
   as: "coordinators",
@@ -89,7 +89,7 @@ CollegeCoordinatorInvitation.belongsTo(User, {
   onDelete: "SET NULL",
 });
 
-// User â†’ AuditLog
+// User → AuditLog
 User.hasMany(Holiday, {
   foreignKey: "createdBy",
   as: "createdHolidays",
@@ -120,7 +120,7 @@ AuditLog.belongsTo(User, {
   as: "user",
 });
 
-// User â†’ Role
+// User → Role
 Role.hasMany(User, {
   foreignKey: "roleId",
   as: "users",
@@ -131,7 +131,7 @@ User.belongsTo(Role, {
   as: "role",
 });
 
-// User â†’ Student
+// User → Student
 User.hasOne(Student, {
   foreignKey: "userId",
   as: "studentProfile",
@@ -142,7 +142,7 @@ Student.belongsTo(User, {
   as: "user",
 });
 
-// College â†’ Students
+// College → Students
 College.hasMany(Student, {
   foreignKey: "collegeId",
   as: "students",
@@ -153,7 +153,7 @@ Student.belongsTo(College, {
   as: "college",
 });
 
-// Batch â†’ Mentor
+// Batch → Mentor
 Batch.belongsTo(Mentor, {
   foreignKey: "mentorId",
   as: "mentor",
@@ -164,7 +164,7 @@ Mentor.hasMany(Batch, {
   as: "batches",
 });
 
-// Batch â†’ BatchStudent
+// Batch → BatchStudent
 Batch.hasMany(BatchStudent, {
   foreignKey: "batchId",
   as: "batchStudents",
@@ -185,7 +185,7 @@ Student.hasMany(BatchStudent, {
   as: "batchAssignments",
 });
 
-// Student â†’ Documents
+// Student → Documents
 Student.hasMany(Document, {
   foreignKey: "studentId",
   as: "documents",
@@ -196,7 +196,7 @@ Document.belongsTo(Student, {
   as: "student",
 });
 
-// Document â†’ Reviewer
+// Document → Reviewer
 Document.belongsTo(User, {
   foreignKey: "reviewedBy",
   as: "reviewer",
@@ -207,7 +207,7 @@ User.hasMany(Document, {
   as: "reviewedDocuments",
 });
 
-// Mentor â†” Student
+// Mentor ↔ Student
 Mentor.belongsToMany(Student, {
   through: MentorStudent,
   foreignKey: "mentorId",
@@ -233,7 +233,7 @@ MentorStudent.belongsTo(Mentor, {
   as: "mentor",
 });
 
-// Project â†” Student
+// Project ↔ Student
 Project.belongsToMany(Student, {
   through: ProjectStudent,
   foreignKey: "projectId",
@@ -248,7 +248,7 @@ Student.belongsToMany(Project, {
   as: "projects",
 });
 
-// Project â†” Mentor
+// Project ↔ Mentor
 Project.belongsToMany(Mentor, {
   through: ProjectMentor,
   foreignKey: "projectId",
@@ -263,7 +263,7 @@ Mentor.belongsToMany(Project, {
   as: "projects",
 });
 
-// QRSession â†’ Mentor
+// QRSession → Mentor
 QRSession.belongsTo(Mentor, {
   foreignKey: "mentorId",
   as: "mentor",
@@ -274,7 +274,7 @@ Mentor.hasMany(QRSession, {
   as: "qrSessions",
 });
 
-// QRSession â†’ Batch
+// QRSession → Batch
 QRSession.belongsTo(Batch, {
   foreignKey: "batchId",
   as: "batch",
@@ -285,7 +285,7 @@ Batch.hasMany(QRSession, {
   as: "qrSessions",
 });
 
-// QRSession â†’ Attendance
+// QRSession → Attendance
 QRSession.hasMany(Attendance, {
   foreignKey: "qrSessionId",
   as: "attendanceRecords",
@@ -296,7 +296,7 @@ Attendance.belongsTo(QRSession, {
   as: "qrSession",
 });
 
-// Attendance â†’ Student
+// Attendance → Student
 Attendance.belongsTo(Student, {
   foreignKey: "studentId",
   as: "student",
@@ -307,7 +307,7 @@ Student.hasMany(Attendance, {
   as: "attendanceRecords",
 });
 
-// Student → Feedback
+// Student ? Feedback
 Student.hasMany(StudentFeedback, {
   foreignKey: "studentId",
   as: "feedbacks",
@@ -318,7 +318,7 @@ StudentFeedback.belongsTo(Student, {
   as: "student",
 });
 
-// Batch → Student Feedback
+// Batch ? Student Feedback
 Batch.hasMany(StudentFeedback, {
   foreignKey: "batchId",
   as: "feedbacks",

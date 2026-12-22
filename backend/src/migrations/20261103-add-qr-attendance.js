@@ -1,4 +1,4 @@
-﻿export async function up({ sequelize, transaction }) {
+export async function up({ sequelize, transaction }) {
   await sequelize.query(`
     ALTER TABLE public.attendances
       ADD COLUMN "qrSessionId" UUID NULL,

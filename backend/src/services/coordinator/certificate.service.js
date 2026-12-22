@@ -4,7 +4,7 @@ import path from "path";
 import Certificate from "../../models/Certificate.js";
 import Student from "../../models/student/Student.js";
 import College from "../../models/College.js";
-import Mentor from "../../models/mentor/mentor.js";
+import Mentor from "../../models/mentor/Mentor.js";
 import CollegeCoordinator from "../../models/coordinator/CollegeCoordinator.js";
 import Batch from "../../models/Batch.js";
 import BatchStudent from "../../models/BatchStudent.js";

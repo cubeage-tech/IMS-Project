@@ -53,7 +53,7 @@
 import Student from "../../models/student/Student.js";
 import BatchStudent from "../../models/BatchStudent.js";
 import Batch from "../../models/Batch.js";
-import Mentor from "../../models/mentor/mentor.js";
+import Mentor from "../../models/mentor/Mentor.js";
 
 const profileService = {
   // Get logged-in student's profile with batch and mentor

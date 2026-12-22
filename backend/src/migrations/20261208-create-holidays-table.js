@@ -1,4 +1,4 @@
-﻿export async function up({ sequelize, transaction }) {
+export async function up({ sequelize, transaction }) {
   await sequelize.query(`
     CREATE TABLE public.holidays (
       "id" UUID PRIMARY KEY,

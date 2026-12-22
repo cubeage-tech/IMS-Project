@@ -72,7 +72,16 @@
 
 
 import React, { useEffect, useState } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
 import { studentService } from "../../services/student.service";
+
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url
+).toString();
 
 const Certificate = () => {
   const [certificates, setCertificates] = useState([]);
@@ -255,11 +264,33 @@ const handleDownload = async (certificateId) => {
               )}
 
               {fileUrl && isPdf && (
-                <iframe
-                  src={fileUrl}
-                  title={`Certificate ${certificate.certificateNumber}`}
-                  className="w-full h-[650px] border border-slate-200 rounded-lg"
-                />
+                <div className="w-full rounded-xl bg-[#E8EDF3] p-4 sm:p-6">
+                  <Document
+                    file={fileUrl}
+                    loading={
+                      <p className="py-10 text-center text-sm text-slate-400">
+                        Loading document...
+                      </p>
+                    }
+                    error={
+                      <p className="py-10 text-center text-sm text-red-500">
+                        Unable to load certificate preview.
+                      </p>
+                    }
+                    onLoadSuccess={({ numPages }) => {
+                      console.log("PDF pages loaded:", numPages);
+                    }}
+                    className="flex flex-col items-center gap-6"
+                  >
+                    <Page
+                      pageNumber={1}
+                      width={850}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                      className="bg-white shadow-lg"
+                    />
+                  </Document>
+                </div>
               )}
 
               {fileUrl && !isImage && !isPdf && (

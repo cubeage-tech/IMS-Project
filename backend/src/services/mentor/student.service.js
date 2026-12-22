@@ -1,5 +1,5 @@
 // import Student from "../../models/student/Student.js";
-// import Mentor from "../../models/mentor/mentor.js";
+// import Mentor from "../../models/mentor/Mentor.js";
 // import MentorStudent from "../../models/mentor/MentorStudent.js";
 
 // // Get the logged-in mentor's record
@@ -70,7 +70,7 @@
 
 import { Op } from "sequelize";
 import Student from "../../models/student/Student.js";
-import Mentor from "../../models/mentor/mentor.js";
+import Mentor from "../../models/mentor/Mentor.js";
 import MentorStudent from "../../models/mentor/MentorStudent.js";
 import Attendance from "../../models/Attendance.js";
 

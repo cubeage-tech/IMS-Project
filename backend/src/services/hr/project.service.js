@@ -1,7 +1,7 @@
 import { sequelize } from "../../config/database.js";
 import Project from "../../models/project/Project.js";
 import Student from "../../models/student/Student.js";
-import Mentor from "../../models/mentor/mentor.js"; // use your real filename
+import Mentor from "../../models/mentor/Mentor.js"; // use your real filename
 import ProjectStudent from "../../models/project/ProjectStudent.js";
 import ProjectMentor from "../../models/project/ProjectMentor.js";
 

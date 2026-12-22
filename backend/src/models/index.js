@@ -5,7 +5,7 @@ import College from "./College.js";
 import Student from "./student/Student.js";
 import Batch from "./Batch.js";
 import BatchStudent from "./BatchStudent.js";
-import Mentor from "./mentor/mentor.js";
+import Mentor from "./mentor/Mentor.js";
 import MentorStudent from "./mentor/MentorStudent.js";
 import CollegeCoordinator from "./coordinator/CollegeCoordinator.js";
 import CollegeCoordinatorInvitation from "./CollegeCoordinatorInvitation.js";

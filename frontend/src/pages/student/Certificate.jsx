@@ -170,7 +170,7 @@ const handleDownload = async (certificateId) => {
   const getCertificateUrl = (fileUrl) => {
     if (!fileUrl) return "";
 
-    const apiUrl = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+    const apiUrl = import.meta.env.API_URL.replace(/\/api\/?$/, "");
     const normalizedPath = fileUrl.replace(/\\/g, "/");
 
     return `${apiUrl}/${normalizedPath.replace(/^\/+/, "")}`;

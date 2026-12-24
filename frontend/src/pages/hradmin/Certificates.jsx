@@ -195,7 +195,7 @@ function StudentCertificates() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/hr/certificates/${certId}/download`,
+        `${import.meta.env.API_URL}/hr/certificates/${certId}/download`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

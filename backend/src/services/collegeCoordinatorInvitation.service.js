@@ -180,10 +180,22 @@ const updateDeliveryState = async (invitationId, state) =>
     await invitation.update(state, { transaction });
   });
 
+// const logInvitationError = (error, invitationId) => {
+//   console.error("College Coordinator invitation processing failed.", {
+//     invitationId,
+//     errorName: error?.name || "Error",
+//   });
+// };
+
 const logInvitationError = (error, invitationId) => {
   console.error("College Coordinator invitation processing failed.", {
     invitationId,
     errorName: error?.name || "Error",
+    errorMessage: error?.message || "Unknown error",
+    errorCode: error?.code || null,
+    command: error?.command || null,
+    responseCode: error?.responseCode || null,
+    response: error?.response || null,
   });
 };
 

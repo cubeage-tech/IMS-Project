@@ -36,7 +36,8 @@ export async function up({ sequelize, transaction }) {
         FOREIGN KEY ("internshipId")
         REFERENCES public.internships("id")
         ON UPDATE CASCADE
-        ON DELETE CASCADE,
+        ON DELE
+        TE CASCADE,
 
       CONSTRAINT "student_feedback_mentor_fkey"
         FOREIGN KEY ("mentorId")

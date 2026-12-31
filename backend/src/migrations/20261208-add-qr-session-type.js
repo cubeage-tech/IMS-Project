@@ -31,3 +31,4 @@ export async function down({ sequelize, transaction }) {
     { transaction }
   );
 }
+

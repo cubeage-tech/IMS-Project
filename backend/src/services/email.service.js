@@ -1,4 +1,4 @@
-import transporter from "../config/email.js";
+import transporter, { emailProvider } from "../config/email.js";
 
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (character) => {
@@ -13,17 +13,68 @@ const escapeHtml = (value) =>
     return entities[character];
   });
 
+const sendEmail = async ({ to, subject, text, html }) => {
+  if (emailProvider === "gmail") {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !transporter) {
+      throw new Error("Gmail email configuration is missing");
+    }
+
+    return transporter.sendMail({
+      from: `"IMS Support" <${process.env.EMAIL_USER}>`,
+      to,
+      subject,
+      ...(text !== undefined ? { text } : {}),
+      ...(html !== undefined ? { html } : {}),
+    });
+  }
+
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL;
+
+  if (!apiKey || !senderEmail) {
+    throw new Error("Brevo email configuration is missing");
+  }
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": apiKey,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: { name: "IMS Support", email: senderEmail },
+      to: [{ email: to }],
+      subject,
+      ...(text !== undefined ? { textContent: text } : {}),
+      ...(html !== undefined ? { htmlContent: html } : {}),
+    }),
+  });
+
+  const responseText = await response.text();
+
+  if (!response.ok) {
+    throw new Error(
+      `Brevo email request failed with status ${response.status}: ${responseText}`
+    );
+  }
+
+  const result = responseText ? JSON.parse(responseText) : {};
+
+  return {
+    messageId: result.messageId,
+    accepted: [to],
+    rejected: [],
+    response: `Brevo accepted the email request (HTTP ${response.status})`,
+  };
+};
+
 export const sendStudentCredentials = async ({
   email,
   name,
   password,
 }) => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error("Email configuration is missing");
-  }
-
-  await transporter.sendMail({
-    from: `"IMS Support" <${process.env.EMAIL_USER}>`,
+  await sendEmail({
     to: email,
     subject: "Your IMS Student Account Credentials",
     html: `
@@ -52,10 +103,6 @@ export const sendCollegeCoordinatorInvitation = async ({
   rawToken,
   expiresAt,
 }) => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error("Email configuration is missing");
-  }
-
   const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
 
   if (!frontendUrl) {
@@ -66,8 +113,7 @@ export const sendCollegeCoordinatorInvitation = async ({
   const invitationUrl = `${frontendUrl}/accept-college-invitation#token=${encodeURIComponent(rawToken)}`;
   const expiresAtText = new Date(expiresAt).toUTCString();
 
-  const mailInfo = await transporter.sendMail({
-    from: `"IMS Support" <${process.env.EMAIL_USER}>`,
+  const mailInfo = await sendEmail({
     to: email,
     subject: `College Coordinator invitation for ${safeCollegeName}`,
     text: [

@@ -10,8 +10,27 @@ import MentorStudent from "../models/mentor/MentorStudent.js";
 import ProjectStudent from "../models/project/ProjectStudent.js";
 import { createUser } from "./user.service.js";
 
-// const STUDENT_ROLE_ID = "9faf25d3-8086-437d-b648-7c4ad0425949";
-const STUDENT_ROLE_ID = "d263d975-a511-45fb-b6d0-f5bc12eae8c2";
+const getStudentRole = async (transaction) => {
+  const role = await Role.findOne({
+    where: { name: "STUDENT" },
+    transaction,
+  });
+
+  if (!role || !role.isActive) {
+    throw new Error("Invalid or inactive STUDENT role");
+  }
+
+  return role;
+};
+
+const isStudentAccount = async (user, transaction) => {
+  if (!user?.roleId) {
+    return false;
+  }
+
+  const role = await Role.findByPk(user.roleId, { transaction });
+  return role?.name === "STUDENT";
+};
 
 const studentService = {
   // Create Student and User atomically
@@ -49,12 +68,13 @@ const studentService = {
     const transaction = await sequelize.transaction();
 
     try {
+      const studentRole = await getStudentRole(transaction);
       const user = await createUser(
         {
           name: `${firstName} ${lastName || ""}`.trim(),
           email,
           password,
-          roleId: STUDENT_ROLE_ID,
+          roleId: studentRole.id,
         },
         { transaction }
       );
@@ -125,7 +145,6 @@ const studentService = {
         });
 
         if (
-          user.roleId !== STUDENT_ROLE_ID ||
           !role ||
           role.name !== "STUDENT" ||
           !role.isActive
@@ -158,13 +177,14 @@ const studentService = {
       } else {
         // Support older pending records without linked accounts.
         temporaryPassword = randomBytes(16).toString("base64url");
+        const studentRole = await getStudentRole(transaction);
 
         await createUser(
           {
             name: `${student.firstName} ${student.lastName || ""}`.trim(),
             email: student.email,
             password: temporaryPassword,
-            roleId: STUDENT_ROLE_ID,
+            roleId: studentRole.id,
           },
           { transaction }
         ).then(async (user) => {
@@ -253,7 +273,7 @@ const studentService = {
           transaction,
         });
 
-        if (user && user.roleId === STUDENT_ROLE_ID) {
+        if (user && await isStudentAccount(user, transaction)) {
           await user.update(
             {
               name: `${student.firstName} ${student.lastName || ""}`.trim(),
@@ -309,7 +329,7 @@ const studentService = {
 
       await student.destroy({ transaction });
 
-      if (linkedUser && linkedUser.roleId === STUDENT_ROLE_ID) {
+      if (linkedUser && await isStudentAccount(linkedUser, transaction)) {
         await linkedUser.destroy({ transaction });
       }
 
